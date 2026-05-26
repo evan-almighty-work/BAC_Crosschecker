@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Build America Caucus Member Checker</title>
+  <style>
+    :root {
+      --navy: #003462;
+      --blue: #95C9F4;
+      --gray: #E0E3E6;
+      --gold: #F6B737;
+      --bg: #f7f9fb;
+      --text: #14213d;
+      --muted: #5f6b7a;
+      --white: #ffffff;
+      --border: #d7dee7;
+      --success: #0f7b45;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--navy), #0b4f83);
+      color: var(--white);
+      padding: 32px 18px;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.7rem, 4vw, 2.6rem);
+      letter-spacing: -0.03em;
+    }
+
+    .subtitle {
+      margin: 0;
+      max-width: 780px;
+      color: #eaf4ff;
+      font-size: 1rem;
+    }
+
+    main {
+      padding: 22px 18px 40px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    @media (min-width: 900px) {
+      .grid {
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      }
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(0, 52, 98, 0.08);
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1.15rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    textarea, input, select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font: inherit;
+      color: var(--text);
+      background: var(--white);
+    }
+
+    textarea {
+      min-height: 295px;
+      resize: vertical;
+      white-space: pre-wrap;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--navy);
+      color: var(--white);
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    button:hover { opacity: 0.92; }
+    button:active { transform: translateY(1px); }
+
+    button.secondary {
+      background: var(--gray);
+      color: var(--navy);
+    }
+
+    button.gold {
+      background: var(--gold);
+      color: #2b2100;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin: 8px 0 0;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 0 0 14px;
+    }
+
+    .stat {
+      border-radius: 14px;
+      background: #f2f7fc;
+      border: 1px solid #dcebf8;
+      padding: 12px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.45rem;
+      color: var(--navy);
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 12px;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 8px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 0.94rem;
+    }
+
+    th {
+      background: var(--navy);
+      color: var(--white);
+      position: sticky;
+      top: 0;
+    }
+
+    tr:nth-child(even) td { background: #fafcff; }
+
+    .table-wrap {
+      max-height: 420px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .pill {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      background: #eef2f6;
+    }
+
+    .match { color: var(--success); font-weight: 700; }
+
+    .copybox {
+      min-height: 120px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.9rem;
+      margin-top: 10px;
+    }
+
+    details {
+      margin-top: 14px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--navy);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Build America Caucus Member Checker</h1>
+      <p class="subtitle">Paste any list of U.S. Representatives. The app checks the names against the stored Build America Caucus list and returns only matching BAC members with name, district, and party.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="grid">
+      <section class="card">
+        <h2>Input list</h2>
+        <label for="inputList">Paste names, bullets, spreadsheet rows, emails, or rough text</label>
+        <textarea id="inputList" placeholder="Example:
+Rep. Josh Harder
+Celeste Maloy
+Don Bacon, NE-02
+Someone Else"></textarea>
+        <p class="hint">Matching ignores “Rep.”, punctuation, middle initials, extra spaces, and common smart quotes. It supports full names and last-name-only matches when the last name is unique in the BAC list.</p>
+        <div class="row">
+          <button id="checkBtn">Check BAC Members</button>
+          <button class="secondary" id="sampleBtn">Load sample</button>
+          <button class="secondary" id="clearBtn">Clear</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Results</h2>
+        <div class="stats">
+          <div class="stat"><strong id="matchCount">0</strong><span>BAC matches found</span></div>
+          <div class="stat"><strong id="inputCount">0</strong><span>Input lines checked</span></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>District</th>
+                <th>Party</th>
+                <th>Matched input</th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody">
+              <tr><td colspan="4">No results yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="row">
+          <button class="gold" id="copyTsvBtn">Copy spreadsheet rows</button>
+          <button class="secondary" id="copyCsvBtn">Copy CSV</button>
+        </div>
+        <textarea id="copyOutput" class="copybox" readonly placeholder="Copy/paste output will appear here."></textarea>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:18px;">
+      <h2>Stored BAC member list</h2>
+      <p class="hint">This list is hard-coded in the app for fast browser-only use. Edit the BAC_MEMBERS array in index.html whenever membership changes.</p>
+      <details>
+        <summary>Show all stored members</summary>
+        <div class="table-wrap" style="margin-top:12px; max-height:360px;">
+          <table>
+            <thead><tr><th>Name</th><th>District</th><th>Party</th><th>Aliases</th></tr></thead>
+            <tbody id="memberListBody"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <script>
+    const BAC_MEMBERS = [
+      { name: "Josh Harder", district: "CA-09", party: "Democrat", aliases: ["Rep. Josh Harder", "Joshua Harder"] },
+      { name: "Celeste Maloy", district: "UT-02", party: "Republican", aliases: ["Rep. Celeste Maloy"] },
+      { name: "Jake Auchincloss", district: "MA-04", party: "Democrat", aliases: ["Rep. Jake Auchincloss", "Jacob Auchincloss"] },
+      { name: "Don Bacon", district: "NE-02", party: "Republican", aliases: ["Rep. Don Bacon", "Donald Bacon"] },
+      { name: "Gus M. Bilirakis", district: "FL-12", party: "Republican", aliases: ["Rep. Gus Bilirakis", "Gus Bilirakis"] },
+      { name: "Robert P. Bresnahan", district: "PA-08", party: "Republican", aliases: ["Rep. Robert Bresnahan", "Robert Bresnahan", "Rob Bresnahan"] },
+      { name: "Nikki Budzinski", district: "IL-13", party: "Democrat", aliases: ["Rep. Nikki Budzinski"] },
+      { name: "Janelle S. Bynum", district: "OR-05", party: "Democrat", aliases: ["Rep. Janelle Bynum", "Janelle Bynum"] },
+      { name: "Earl L. \"Buddy\" Carter", district: "GA-01", party: "Republican", aliases: ["Rep. Earl Carter", "Earl Carter", "Buddy Carter", "Earl L Carter"] },
+      { name: "Sharice Davids", district: "KS-03", party: "Democrat", aliases: ["Rep. Sharice Davids"] },
+      { name: "Chuck Edwards", district: "NC-11", party: "Republican", aliases: ["Rep. Chuck Edwards", "Charles Edwards"] },
+      { name: "Laura Friedman", district: "CA-30", party: "Democrat", aliases: ["Rep. Laura Friedman"] },
+      { name: "Maggie Goodlander", district: "NH-02", party: "Democrat", aliases: ["Rep. Maggie Goodlander"] },
+      { name: "Adam Gray", district: "CA-13", party: "Democrat", aliases: ["Rep. Adam Gray"] },
+      { name: "James A. Himes", district: "CT-04", party: "Democrat", aliases: ["Rep. James Himes", "Jim Himes", "James Himes"] },
+      { name: "Steven Horsford", district: "NV-04", party: "Democrat", aliases: ["Rep. Steven Horsford"] },
+      { name: "Erin Houchin", district: "IN-09", party: "Republican", aliases: ["Rep. Erin Houchin"] },
+      { name: "Jeff Hurd", district: "CO-03", party: "Republican", aliases: ["Rep. Jeff Hurd", "Jeffrey Hurd"] },
+      { name: "Jennifer A. Kiggans", district: "VA-02", party: "Republican", aliases: ["Rep. Jennifer Kiggans", "Jennifer Kiggans", "Jen Kiggans"] },
+      { name: "Young Kim", district: "CA-40", party: "Republican", aliases: ["Rep. Young Kim", "Young Oak Kim"] },
+      { name: "Michael Lawler", district: "NY-17", party: "Republican", aliases: ["Rep. Michael Lawler", "Mike Lawler"] },
+      { name: "Sam T. Liccardo", district: "CA-16", party: "Democrat", aliases: ["Rep. Sam Liccardo", "Sam Liccardo", "Samuel Liccardo"] },
+      { name: "Ryan Mackenzie", district: "PA-07", party: "Republican", aliases: ["Rep. Ryan Mackenzie"] },
+      { name: "Seth Magaziner", district: "RI-02", party: "Democrat", aliases: ["Rep. Seth Magaziner"] },
+      { name: "Nicole Malliotakis", district: "NY-11", party: "Republican", aliases: ["Rep. Nicole Malliotakis"] },
+      { name: "Michael T. McCaul", district: "TX-10", party: "Republican", aliases: ["Rep. Michael McCaul", "Michael McCaul", "Mike McCaul"] },
+      { name: "Richard McCormick", district: "GA-07", party: "Republican", aliases: ["Rep. Richard McCormick", "Rich McCormick"] },
+      { name: "Kristen McDonald Rivet", district: "MI-08", party: "Democrat", aliases: ["Rep. Kristen McDonald Rivet"] },
+      { name: "Blake D. Moore", district: "UT-01", party: "Republican", aliases: ["Rep. Blake Moore", "Blake Moore"] },
+      { name: "Joe Neguse", district: "CO-02", party: "Democrat", aliases: ["Rep. Joe Neguse", "Joseph Neguse"] },
+      { name: "Dan Newhouse", district: "WA-04", party: "Republican", aliases: ["Rep. Dan Newhouse", "Daniel Newhouse"] },
+      { name: "Jay Obernolte", district: "CA-23", party: "Republican", aliases: ["Rep. Jay Obernolte"] },
+      { name: "Scott H. Peters", district: "CA-50", party: "Democrat", aliases: ["Rep. Scott Peters", "Scott Peters"] },
+      { name: "Brittany Pettersen", district: "CO-07", party: "Democrat", aliases: ["Rep. Brittany Pettersen"] },
+      { name: "Mike Quigley", district: "IL-05", party: "Democrat", aliases: ["Rep. Mike Quigley", "Michael Quigley"] },
+      { name: "Patrick Ryan", district: "NY-18", party: "Democrat", aliases: ["Rep. Patrick Ryan", "Pat Ryan"] },
+      { name: "Andrea Salinas", district: "OR-06", party: "Democrat", aliases: ["Rep. Andrea Salinas"] },
+      { name: "Mike Simpson", district: "ID-02", party: "Republican", aliases: ["Rep. Mike Simpson", "Michael Simpson"] },
+      { name: "Haley M. Stevens", district: "MI-11", party: "Democrat", aliases: ["Rep. Haley Stevens", "Haley Stevens"] },
+      { name: "Ritchie Torres", district: "NY-15", party: "Democrat", aliases: ["Rep. Ritchie Torres"] },
+      { name: "David G. Valadao", district: "CA-22", party: "Republican", aliases: ["Rep. David Valadao", "David Valadao"] },
+      { name: "George Whitesides", district: "CA-27", party: "Democrat", aliases: ["Rep. George Whitesides"] },
+      { name: "Robert J. Wittman", district: "VA-01", party: "Republican", aliases: ["Rep. Robert Wittman", "Robert Wittman", "Rob Wittman"] }
+    ];
+
+    const inputList = document.getElementById("inputList");
+    const resultsBody = document.getElementById("resultsBody");
+    const memberListBody = document.getElementById("memberListBody");
+    const copyOutput = document.getElementById("copyOutput");
+    const matchCount = document.getElementById("matchCount");
+    const inputCount = document.getElementById("inputCount");
+
+    let latestMatches = [];
+
+    function normalizeText(value) {
+      return String(value || "")
+        .toLowerCase()
+        .replace(/[“”]/g, '"')
+        .replace(/[‘’]/g, "'")
+        .replace(/\brepresentative\b/g, "")
+        .replace(/\brep\.?\b/g, "")
+        .replace(/\bhon\.?\b/g, "")
+        .replace(/\bthe honorable\b/g, "")
+        .replace(/\bcongressman\b|\bcongresswoman\b/g, "")
+        .replace(/[^a-z0-9\s-]/g, " ")
+        .replace(/\b[a-z]\b/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function nameTokens(value) {
+      return normalizeText(value).split(" ").filter(Boolean);
+    }
+
+    function getLastName(value) {
+      const tokens = nameTokens(value);
+      return tokens[tokens.length - 1] || "";
+    }
+
+    const lastNameCounts = BAC_MEMBERS.reduce((acc, member) => {
+      const last = getLastName(member.name);
+      acc[last] = (acc[last] || 0) + 1;
+      return acc;
+    }, {});
+
+    const searchableMembers = BAC_MEMBERS.map(member => {
+      const names = [member.name, ...member.aliases];
+      const normalizedNames = names.map(normalizeText);
+      return {
+        ...member,
+        normalizedNames,
+        lastName: getLastName(member.name),
+        searchBlob: normalizedNames.join(" | ")
+      };
+    });
+
+    function isMemberMentioned(line, member) {
+      const normalizedLine = normalizeText(line);
+      if (!normalizedLine) return false;
+
+      const lineWithSpaces = ` ${normalizedLine} `;
+
+      for (const normalizedName of member.normalizedNames) {
+        if (!normalizedName) continue;
+        if (lineWithSpaces.includes(` ${normalizedName} `)) return true;
+
+        const tokens = normalizedName.split(" ").filter(Boolean);
+        if (tokens.length >= 2) {
+          const first = tokens[0];
+          const last = tokens[tokens.length - 1];
+          if (lineWithSpaces.includes(` ${first} `) && lineWithSpaces.includes(` ${last} `)) return true;
+        }
+      }
+
+      if (lastNameCounts[member.lastName] === 1) {
+        const district = normalizeText(member.district);
+        if (lineWithSpaces.includes(` ${member.lastName} `) && lineWithSpaces.includes(` ${district} `)) return true;
+      }
+
+      return false;
+    }
+
+    function checkMembers() {
+      const lines = inputList.value
+        .split(/\n|\r|;/)
+        .map(line => line.trim())
+        .filter(Boolean);
+
+      const matchesByName = new Map();
+
+      for (const line of lines) {
+        for (const member of searchableMembers) {
+          if (isMemberMentioned(line, member) && !matchesByName.has(member.name)) {
+            matchesByName.set(member.name, {
+              name: member.name,
+              district: member.district,
+              party: member.party,
+              matchedInput: line
+            });
+          }
+        }
+      }
+
+      latestMatches = Array.from(matchesByName.values())
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+      renderResults(lines.length);
+      updateCopyOutput("tsv");
+    }
+
+    function renderResults(lineCount) {
+      inputCount.textContent = String(lineCount);
+      matchCount.textContent = String(latestMatches.length);
+
+      if (!latestMatches.length) {
+        resultsBody.innerHTML = '<tr><td colspan="4">No BAC members found in the input list.</td></tr>';
+        return;
+      }
+
+      resultsBody.innerHTML = latestMatches.map(member => `
+        <tr>
+          <td><span class="match">${escapeHtml(member.name)}</span></td>
+          <td>${escapeHtml(member.district)}</td>
+          <td><span class="pill">${escapeHtml(member.party)}</span></td>
+          <td>${escapeHtml(member.matchedInput)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function toTsv() {
+      const header = ["Name", "District", "Party", "Matched Input"];
+      const rows = latestMatches.map(m => [m.name, m.district, m.party, m.matchedInput]);
+      return [header, ...rows].map(row => row.map(cleanCell).join("\t")).join("\n");
+    }
+
+    function toCsv() {
+      const header = ["Name", "District", "Party", "Matched Input"];
+      const rows = latestMatches.map(m => [m.name, m.district, m.party, m.matchedInput]);
+      return [header, ...rows].map(row => row.map(csvCell).join(",")).join("\n");
+    }
+
+    function updateCopyOutput(format) {
+      copyOutput.value = format === "csv" ? toCsv() : toTsv();
+    }
+
+    function copyText(format) {
+      updateCopyOutput(format);
+      copyOutput.select();
+      document.execCommand("copy");
+    }
+
+    function cleanCell(value) {
+      return String(value ?? "").replace(/\t/g, " ").replace(/\n/g, " ").trim();
+    }
+
+    function csvCell(value) {
+      const cleaned = cleanCell(value).replace(/"/g, '""');
+      return `"${cleaned}"`;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function renderStoredMemberList() {
+      memberListBody.innerHTML = BAC_MEMBERS.map(member => `
+        <tr>
+          <td>${escapeHtml(member.name)}</td>
+          <td>${escapeHtml(member.district)}</td>
+          <td>${escapeHtml(member.party)}</td>
+          <td>${escapeHtml(member.aliases.join(", "))}</td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("checkBtn").addEventListener("click", checkMembers);
+    document.getElementById("sampleBtn").addEventListener("click", () => {
+      inputList.value = `Rep. Josh Harder\nCeleste Maloy\nDon Bacon, NE-02\nRep. Someone Else\nRobert P. Bresnahan\nHaley Stevens\nMike Lawler\nCA-27 George Whitesides`;
+      checkMembers();
+    });
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      inputList.value = "";
+      latestMatches = [];
+      renderResults(0);
+      copyOutput.value = "";
+    });
+    document.getElementById("copyTsvBtn").addEventListener("click", () => copyText("tsv"));
+    document.getElementById("copyCsvBtn").addEventListener("click", () => copyText("csv"));
+
+    inputList.addEventListener("keydown", event => {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+        checkMembers();
+      }
+    });
+
+    renderStoredMemberList();
+  </script>
+</body>
+</html>
